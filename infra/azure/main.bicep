@@ -24,6 +24,19 @@ resource networkSecurityGroup 'Microsoft.Network/networkSecurityGroups@2023-09-0
   properties: {
     securityRules: [
       {
+        name: 'AllowVirtualNetworkInbound'
+        properties: {
+          priority: 100
+          direction: 'Inbound'
+          access: 'Allow'
+          protocol: '*'
+          sourcePortRange: '*'
+          destinationPortRange: '*'
+          sourceAddressPrefix: 'VirtualNetwork'
+          destinationAddressPrefix: 'VirtualNetwork'
+        }
+      }
+      {
         name: 'DenyUnsolicitedInbound'
         properties: {
           priority: 4000
@@ -53,6 +66,11 @@ resource virtualNetwork 'Microsoft.Network/virtualNetworks@2023-09-01' = {
         name: 'edge-nodes'
         properties: {
           addressPrefix: edgeSubnetPrefix
+          serviceEndpoints: [
+            {
+              service: 'Microsoft.Storage'
+            }
+          ]
           networkSecurityGroup: {
             id: networkSecurityGroup.id
           }
